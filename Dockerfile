@@ -1,15 +1,18 @@
-FROM node:22-alpine AS builder
+FROM dhi.io/node:26.13.1-debian13-dev AS builder
 WORKDIR /usr/src/app
 COPY . .
-RUN npm install && npm run build
+RUN npm ci && npm run build
 
-FROM node:22-alpine
+WORKDIR /prod
+COPY ./package*.json ./
+RUN npm ci --omit=dev
+
+FROM dhi.io/node:26.13.1-debian13
 WORKDIR /usr/src/app
-COPY --from=builder /usr/src/app/package*.json ./
+COPY --from=builder /prod/node_modules ./node_modules
 COPY --from=builder /usr/src/app/dist/ .
 COPY --from=builder /usr/src/app/src/openapi.json .
 COPY --from=builder /usr/src/app/src/openapi-internal.json .
-RUN npm install --omit=dev
 
 VOLUME /app/uploads
 

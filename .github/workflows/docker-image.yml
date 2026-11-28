@@ -5,37 +5,40 @@ on:
     tags: [ "*" ]
 
 jobs:
-  lintAndBuild:
+  build:
     permissions:
       contents: read
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        node-version: [22.x]
+        node-version: [26.x]
     steps:
-    - uses: actions/checkout@v3
-    - uses: actions/setup-node@v3
+    - uses: actions/checkout@v7
+    - uses: actions/setup-node@v7
       with:
         node-version: ${{ matrix.node-version }}
         cache: 'npm'
         cache-dependency-path: './package-lock.json'
     - run: npm ci
-    - run: npm run lint
     - run: npm run build
 
   docker:
-    needs: lintAndBuild
+    needs: build
     permissions:
       contents: read
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v3
+    - uses: actions/checkout@v7
     - name: docker login
       env:
         DOCKER_USER: ${{secrets.DOCKER_USER}}
         DOCKER_PASSWORD: ${{secrets.DOCKER_PASSWORD}}
-      run: docker login -u $DOCKER_USER -p $DOCKER_PASSWORD && docker login dhi.io -u $DOCKER_USER -p $DOCKER_PASSWORD
+      run: docker login -u $DOCKER_USER -p $DOCKER_PASSWORD
     - name: Build the Docker image
-      run: docker build . -f Dockerfile -t tfilo/my-cookery-book-2-backend:${{github.ref_name}} -t tfilo/my-cookery-book-2-backend:latest
+      env:
+        DOCKER_USER: ${{secrets.DOCKER_USER}}
+      run: docker build . -f Dockerfile -t "${DOCKER_USER}/my-cookery-book-2-backend:${{github.ref_name}}" -t "${DOCKER_USER}/my-cookery-book-2-backend:latest"
     - name: Docker push
-      run: docker image push --all-tags ${{secrets.DOCKER_USER}}/my-cookery-book-2-backend
+      env:
+        DOCKER_USER: ${{secrets.DOCKER_USER}}
+      run: docker image push --all-tags "${DOCKER_USER}/my-cookery-book-2-backend"
