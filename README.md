@@ -95,6 +95,28 @@ and fix any errors or warnings if possible. It will ensure to have consistent co
 | PROXY_TRUSTED_IPS                   | string        |                  | true     | IP adress of proxy like this: "::ffff:172.21.7.3" or partial "::ffff:172.21."                                        |
 | UPLOAD_DIR                          | string        | /app/uploads     |          | Directory where images will be stored                                                                                |
 
+## Export to cookbook
+
+Everything can be exported into a Backup which the [cookbook](https://github.com/tfilo/cookbook) application imports ([format](https://github.com/tfilo/cookbook/blob/main/docs/backup-format.md)). The export only reads the database and the pictures. Run it in the backend container and copy the file out:
+
+```
+docker exec <container> node export.js /tmp/backup.zip
+docker cp <container>:/tmp/backup.zip .
+```
+
+In development it is `npx ts-node src/export.ts backup.zip`.
+
+- When something does not fit the limits of cookbook, all such places are listed and no file is written. Fix them in the application and run the export again.
+- Quantities are rounded to 2 decimals and 0 is left empty. Each changed quantity is listed.
+- The method of a recipe becomes its last section. Times are written as `Europe/Bratislava` time. Sections without name, ingredients and method are left out.
+- A picture whose file is missing is left out and listed. Uploads not saved with a recipe are not exported.
+
+Before the import in cookbook:
+
+- Create the users with the emails the export lists. Recipes of other emails go to the admin who imports.
+- Cookbook matches categories, tags, unit categories and units by name, regardless of letter case. An existing one stays as it is, including the abbreviation of a unit and whether it requires a quantity.
+- The import takes at most `BACKUP_MAX_MB` (500 by default). The export says when a larger limit is needed.
+
 ## Building docker image
 
 There is provided Dockerfile and sh script build-image.sh. You can use this script to build docker image.
