@@ -18,4 +18,5 @@ sequelize-typescript  2.1.6              Robin Buschmann                        
 sharp                 0.35.5             Lovell Fuller <npm@lovell.info>                                   Apache-2.0    git+https://github.com/lovell/sharp.git
 swagger-ui-express    5.0.1              Stephen Scott scottie1984@gmail.com                               MIT           git+ssh://git@github.com/scottie1984/swagger-ui-express.git
 uuid                  14.0.3             n/a                                                               MIT           git+https://github.com/uuidjs/uuid.git
+yazl                  3.3.1              Josh Wolfe                                                        MIT           git+https://github.com/thejoshwolfe/yazl.git
 yup                   1.7.1              @monasticpanic Jason Quense                                       MIT           git+https://github.com/jquense/yup.git
